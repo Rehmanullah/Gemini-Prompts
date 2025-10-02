@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastering the PARTS Framework for Prompting</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for a clean, modern look */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        :root {
+            --primary: #1D4ED8; /* Blue-700 */
+            --primary-light: #60A5FA; /* Blue-400 */
+            --background: #F8FAFC; /* Slate-50 */
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: #1F2937; /* Gray-800 */
+            scroll-behavior: smooth; /* Added for smooth scrolling */
+        }
+
+        /* Styling for Drag-and-Drop elements */
+        .draggable {
+            cursor: grab;
+            touch-action: none; /* Prevents default touch scrolling/actions */
+            user-select: none;
+            transition: transform 0.1s ease-out;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+
+        .drop-zone {
+            border: 2px dashed #9CA3AF; /* Gray-400 */
+            background-color: #E5E7EB; /* Gray-200 */
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem;
+            transition: background-color 0.2s;
+        }
+
+        .drop-zone.hovered {
+            background-color: #DBEAFE; /* Blue-100 */
+            border-color: var(--primary-light);
+        }
+        
+        .correct {
+            border-color: #10B981; /* Green-500 */
+            background-color: #D1FAE5; /* Green-100 */
+            color: #065F46; /* Green-800 */
+        }
+
+        .correct .draggable {
+            cursor: default;
+        }
+
+        /* Custom scrollbar for a polished look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #e7e7e7;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        
+        /* Utility to offset anchor links from the sticky header */
+        .scroll-target {
+            scroll-margin-top: 6rem; 
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <header class="bg-white shadow-md sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-gray-900">
+                🚀 Mastering PARTS Prompting
+            </h1>
+            <!-- Functional Navigation Links -->
+            <nav class="hidden md:block">
+                <div class="flex space-x-4 text-sm font-medium">
+                    <a href="#part-persona" class="text-indigo-600 hover:text-indigo-800 transition duration-150">Persona</a>
+                    <a href="#part-action" class="text-indigo-600 hover:text-indigo-800 transition duration-150">Action</a>
+                    <a href="#part-response" class="text-indigo-600 hover:text-indigo-800 transition duration-150">Response</a>
+                    <a href="#part-tone" class="text-indigo-600 hover:text-indigo-800 transition duration-150">Tone</a>
+                    <a href="#part-structure" class="text-indigo-600 hover:text-indigo-800 transition duration-150">Structure</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+
+        <!-- Introduction Section -->
+        <section class="mb-12 p-6 bg-white rounded-xl shadow-lg">
+            <h2 class="text-3xl font-extrabold text-gray-900 mb-4 border-b-2 border-indigo-200 pb-2">
+                What is the PARTS Framework?
+            </h2>
+            <p class="text-lg text-gray-600 mb-6">
+                The **PARTS framework** is a simple but powerful tool for crafting prompts that get precise, high-quality results from large language models (LLMs). Instead of vague requests, PARTS ensures you cover all the critical elements for success.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- P: Persona - Added ID for navigation -->
+                <div id="part-persona" class="scroll-target p-5 bg-indigo-50 rounded-lg shadow-inner">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <span class="text-2xl font-bold text-indigo-700 bg-indigo-200 rounded-full w-8 h-8 flex items-center justify-center">P</span>
+                        <h3 class="text-xl font-semibold text-indigo-800">Persona</h3>
+                    </div>
+                    <p class="text-gray-700 text-sm">
+                        Define **who** the model should act as. This sets the expertise, style, and knowledge base.
+                    </p>
+                    <p class="mt-2 text-xs font-mono bg-indigo-100 p-2 rounded">
+                        <span class="font-bold">Example:</span> "Act as a senior copywriter..."
+                    </p>
+                </div>
+
+                <!-- A: Action - Added ID for navigation -->
+                <div id="part-action" class="scroll-target p-5 bg-green-50 rounded-lg shadow-inner">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <span class="text-2xl font-bold text-green-700 bg-green-200 rounded-full w-8 h-8 flex items-center justify-center">A</span>
+                        <h3 class="text-xl font-semibold text-green-800">Action</h3>
+                    </div>
+                    <p class="text-gray-700 text-sm">
+                        Define the **task** the model must perform. This should be a clear, active verb describing the goal.
+                    </p>
+                    <p class="mt-2 text-xs font-mono bg-green-100 p-2 rounded">
+                        <span class="font-bold">Example:</span> "...summarize the key findings..."
+                    </p>
+                </div>
+
+                <!-- R: Response Format - Added ID for navigation -->
+                <div id="part-response" class="scroll-target p-5 bg-yellow-50 rounded-lg shadow-inner">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <span class="text-2xl font-bold text-yellow-700 bg-yellow-200 rounded-full w-8 h-8 flex items-center justify-center">R</span>
+                        <h3 class="text-xl font-semibold text-yellow-800">Response Format</h3>
+                    </div>
+                    <p class="text-gray-700 text-sm">
+                        Define the **structure** of the output. This ensures the response is easy to use (e.g., JSON, list, table).
+                    </p>
+                    <p class="mt-2 text-xs font-mono bg-yellow-100 p-2 rounded">
+                        <span class="font-bold">Example:</span> "...in three bullet points, formatted as JSON."
+                    </p>
+                </div>
+
+                <!-- T: Tone - Added ID for navigation -->
+                <div id="part-tone" class="scroll-target p-5 bg-red-50 rounded-lg shadow-inner">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <span class="text-2xl font-bold text-red-700 bg-red-200 rounded-full w-8 h-8 flex items-center justify-center">T</span>
+                        <h3 class="text-xl font-semibold text-red-800">Tone</h3>
+                    </div>
+                    <p class="text-gray-700 text-sm">
+                        Define the **style or emotion** the model should convey. This affects word choice and sentence structure.
+                    </p>
+                    <p class="mt-2 text-xs font-mono bg-red-100 p-2 rounded">
+                        <span class="font-bold">Example:</span> "...using an encouraging and enthusiastic tone."
+                    </p>
+                </div>
+
+                <!-- S: Structure - Added ID for navigation -->
+                <div id="part-structure" class="scroll-target p-5 bg-purple-50 rounded-lg shadow-inner">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <span class="text-2xl font-bold text-purple-700 bg-purple-200 rounded-full w-8 h-8 flex items-center justify-center">S</span>
+                        <h3 class="text-xl font-semibold text-purple-800">Structure</h3>
+                    </div>
+                    <p class="text-gray-700 text-sm">
+                        Define the **length, limitations, or constraints**. This determines the overall framework or boundaries (e.g., word count, excluded topics, *single paragraph*).
+                    </p>
+                    <p class="mt-2 text-xs font-mono bg-purple-100 p-2 rounded">
+                        <span class="font-bold">Example:</span> "...and ensure the response is under 150 words."
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Practice Section -->
+        <section class="mb-12 p-6 bg-white rounded-xl shadow-lg">
+            <h2 class="text-3xl font-extrabold text-gray-900 mb-4 border-b-2 border-green-200 pb-2">
+                Practice Time: Identify the Missing Part
+            </h2>
+            <p class="text-md text-gray-600 mb-6">
+                Read the prompt draft below. One key PARTS element is missing. Type the missing element (P, A, R, T, or S) into the box and click 'Check' for instant feedback!
+            </p>
+
+            <div id="practice-container">
+                <!-- Practice Exercise 1 -->
+                <div class="mb-6 p-4 border border-gray-200 rounded-lg bg-gray-50">
+                    <p class="font-semibold text-gray-800 mb-3">
+                        <span class="text-xl mr-2">1.</span>
+                        "Act as a professional food blogger, **[Missing Part]** for a quick 30-minute weeknight meal, and deliver the recipe using an upbeat and friendly tone."
+                    </p>
+                    <div class="flex items-center space-x-4">
+                        <input type="text" id="practice1-input" maxlength="1" data-answer="A" placeholder="P, A, R, T, or S"
+                               class="w-20 p-2 border-2 border-gray-300 rounded-lg text-center uppercase focus:border-green-500 focus:ring-green-500 transition">
+                        <button onclick="checkPractice('practice1')"
+                                class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-200">
+                            Check
+                        </button>
+                        <p id="practice1-feedback" class="text-sm font-medium"></p>
+                    </div>
+                </div>
+
+                <!-- Practice Exercise 2 -->
+                <div class="mb-6 p-4 border border-gray-200 rounded-lg bg-gray-50">
+                    <p class="font-semibold text-gray-800 mb-3">
+                        <span class="text-xl mr-2">2.</span>
+                        "Act as a skeptical astrophysicist, analyze the latest data on dark matter, format the explanation as a table, and ensure the summary is under 400 words. **[Missing Part]**"
+                    </p>
+                    <div class="flex items-center space-x-4">
+                        <input type="text" id="practice2-input" maxlength="1" data-answer="T" placeholder="P, A, R, T, or S"
+                               class="w-20 p-2 border-2 border-gray-300 rounded-lg text-center uppercase focus:border-green-500 focus:ring-green-500 transition">
+                        <button onclick="checkPractice('practice2')"
+                                class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-200">
+                            Check
+                        </button>
+                        <p id="practice2-feedback" class="text-sm font-medium"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Drag-and-Drop Quiz Section -->
+        <section class="mb-12 p-6 bg-white rounded-xl shadow-lg">
+            <h2 class="text-3xl font-extrabold text-gray-900 mb-6 border-b-2 border-red-200 pb-2">
+                Quiz: The Ultimate PARTS Prompt Builder
+            </h2>
+            <p class="text-md text-gray-600 mb-8">
+                Drag each PARTS element from the bottom row and drop it onto the correct section of the sample prompt to analyze its structure.
+            </p>
+
+            <!-- Draggable Elements (Source) -->
+            <div id="draggable-parts" class="flex flex-wrap justify-center gap-4 p-4 mb-8 bg-gray-100 rounded-xl shadow-inner">
+                <div class="draggable p-3 bg-red-500 text-white font-bold rounded-lg w-36 text-center" data-part="Persona">Persona</div>
+                <div class="draggable p-3 bg-red-500 text-white font-bold rounded-lg w-36 text-center" data-part="Action">Action</div>
+                <div class="draggable p-3 bg-red-500 text-white font-bold rounded-lg w-36 text-center" data-part="Response format">Response Format</div>
+                <div class="draggable p-3 bg-red-500 text-white font-bold rounded-lg w-36 text-center" data-part="Tone">Tone</div>
+                <div class="draggable p-3 bg-red-500 text-white font-bold rounded-lg w-36 text-center" data-part="Structure">Structure</div>
+            </div>
+
+            <!-- Prompt and Drop Zones (Target) -->
+            <div class="p-6 bg-indigo-50 border-4 border-indigo-200 rounded-xl shadow-xl">
+                <p class="text-xl font-light text-gray-800 mb-4">
+                    The Sample Prompt:
+                </p>
+                <div id="quiz-prompt" class="flex flex-col space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center space-y-2 md:space-y-0 md:space-x-4">
+                        <div class="drop-zone w-full md:w-56 rounded-lg shadow-inner" data-correct-part="Persona" id="zone1"></div>
+                        <span class="text-gray-700 font-medium">, explain the </span>
+                        <div class="drop-zone w-full md:w-96 rounded-lg shadow-inner" data-correct-part="Action" id="zone2"></div>
+                    </div>
+                    <div class="flex flex-col md:flex-row md:items-center space-y-2 md:space-y-0 md:space-x-4">
+                        <span class="text-gray-700 font-medium">, deliver the answer as a </span>
+                        <div class="drop-zone w-full md:w-56 rounded-lg shadow-inner" data-correct-part="Response format" id="zone3"></div>
+                        <span class="text-gray-700 font-medium">, using a </span>
+                        <div class="drop-zone w-full md:w-56 rounded-lg shadow-inner" data-correct-part="Tone" id="zone4"></div>
+                    </div>
+                    <div class="flex flex-col md:flex-row md:items-center space-y-2 md:space-y-0 md:space-x-4">
+                        <span class="text-gray-700 font-medium">, and finally, ensure the total output is a single paragraph to manage the </span>
+                        <div class="drop-zone w-full md:w-56 rounded-lg shadow-inner" data-correct-part="Structure" id="zone5"></div>
+                        <span class="text-gray-700 font-medium">.</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 flex justify-center space-x-4">
+                <button onclick="checkQuiz()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition duration-200 transform hover:scale-105">
+                    Finish Quiz
+                </button>
+                <button onclick="resetQuiz()"
+                        class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition duration-200 transform hover:scale-105">
+                    Reset
+                </button>
+            </div>
+            <div id="quiz-result" class="mt-4 text-center text-xl font-bold"></div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- JavaScript for Interactivity ---
+
+        // ===================================
+        // 1. PRACTICE SECTION LOGIC
+        // ===================================
+
+        /**
+         * Checks the user's answer for the practice exercise.
+         * @param {string} id - The base ID of the exercise (e.g., 'practice1').
+         */
+        function checkPractice(id) {
+            const inputElement = document.getElementById(`${id}-input`);
+            const feedbackElement = document.getElementById(`${id}-feedback`);
+            const correctAnswer = inputElement.getAttribute('data-answer').toUpperCase();
+            const userAnswer = inputElement.value.trim().toUpperCase();
+
+            // Clear previous styles and content
+            feedbackElement.className = 'text-sm font-medium';
+            inputElement.classList.remove('border-green-500', 'border-red-500');
+
+            if (userAnswer === correctAnswer) {
+                feedbackElement.textContent = `✅ Correct! The missing part is ${correctAnswer} (${getPartName(correctAnswer)}).`;
+                feedbackElement.classList.add('text-green-600');
+                inputElement.classList.add('border-green-500', 'bg-green-50');
+            } else {
+                feedbackElement.textContent = `❌ Incorrect. Try again! Remember the definitions of P, A, R, T, and S.`;
+                feedbackElement.classList.add('text-red-600');
+                inputElement.classList.add('border-red-500', 'bg-red-50');
+            }
+        }
+
+        /**
+         * Utility function to get the full name of a PARTS element.
+         */
+        function getPartName(letter) {
+            switch (letter) {
+                case 'P': return 'Persona';
+                case 'A': return 'Action';
+                case 'R': return 'Response Format';
+                case 'T': return 'Tone';
+                case 'S': return 'Structure'; // Updated from Scope
+                default: return 'Unknown';
+            }
+        }
+
+
+        // ===================================
+        // 2. DRAG-AND-DROP QUIZ LOGIC
+        // ===================================
+
+        let draggedElement = null;
+
+        /**
+         * Sets up the necessary event listeners for drag-and-drop on all draggable elements.
+         */
+        function setupDragListeners() {
+            const draggables = document.querySelectorAll('.draggable');
+            draggables.forEach(draggable => {
+                // Desktop/Mouse events
+                draggable.addEventListener('mousedown', startDrag);
+                // Touch events for mobile/tablet responsiveness
+                draggable.addEventListener('touchstart', startDragTouch, { passive: false });
+            });
+
+            // Global listeners for mouse movement and release
+            document.addEventListener('mousemove', dragMove);
+            document.addEventListener('mouseup', endDrag);
+
+            // Global listeners for touch movement and release
+            document.addEventListener('touchmove', dragMoveTouch, { passive: false });
+            document.addEventListener('touchend', endDragTouch);
+        }
+
+        // --- Drag Start Functions (Mouse and Touch) ---
+
+        /**
+         * Handles the start of a drag operation using a mouse.
+         */
+        function startDrag(e) {
+            if (e.target.closest('.correct')) return; // Prevent dragging already correct drops
+            draggedElement = e.target;
+            draggedElement.classList.add('opacity-50', 'absolute', 'z-20'); // Visual feedback
+            draggedElement.style.width = `${e.target.offsetWidth}px`; // Fix width
+            updatePosition(e.clientX, e.clientY);
+        }
+
+        /**
+         * Handles the start of a drag operation using touch.
+         */
+        function startDragTouch(e) {
+            e.preventDefault(); // Prevent scrolling
+            if (e.target.closest('.correct')) return;
+            draggedElement = e.target;
+            draggedElement.classList.add('opacity-50', 'absolute', 'z-20');
+            draggedElement.style.width = `${e.target.offsetWidth}px`;
+            const touch = e.touches[0];
+            updatePosition(touch.clientX, touch.clientY);
+        }
+
+        // --- Drag Move Functions (Mouse and Touch) ---
+
+        /**
+         * Handles the movement of the dragged element.
+         */
+        function dragMove(e) {
+            if (!draggedElement) return;
+            e.preventDefault();
+            updatePosition(e.clientX, e.clientY);
+            checkHover(e.clientX, e.clientY);
+        }
+
+        /**
+         * Handles the movement of the dragged element on touch.
+         */
+        function dragMoveTouch(e) {
+            if (!draggedElement) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            updatePosition(touch.clientX, touch.clientY);
+            checkHover(touch.clientX, touch.clientY);
+        }
+
+        /**
+         * Updates the absolute position of the dragged element.
+         */
+        function updatePosition(x, y) {
+            if (!draggedElement) return;
+            // Center the element under the cursor/finger
+            draggedElement.style.left = `${x - draggedElement.offsetWidth / 2}px`;
+            draggedElement.style.top = `${y - draggedElement.offsetHeight / 2}px`;
+        }
+
+        // --- Drag End Functions (Mouse and Touch) ---
+
+        /**
+         * Handles the end of a drag operation (mouse).
+         */
+        function endDrag(e) {
+            if (!draggedElement) return;
+            // Get the element under the mouse end point
+            const dropTarget = document.elementFromPoint(e.clientX, e.clientY);
+            handleDrop(dropTarget);
+            cleanupDrag();
+        }
+
+        /**
+         * Handles the end of a drag operation (touch).
+         */
+        function endDragTouch(e) {
+            if (!draggedElement) return;
+            // Get the element under the touch end point
+            const touch = e.changedTouches[0];
+            const dropTarget = document.elementFromPoint(touch.clientX, touch.clientY);
+            handleDrop(dropTarget);
+            cleanupDrag();
+        }
+
+        /**
+         * Common logic to handle dropping the element onto a target.
+         */
+        function handleDrop(dropTarget) {
+            if (!draggedElement) return;
+
+            // Find the actual drop zone ancestor
+            const targetZone = dropTarget.closest('.drop-zone');
+
+            if (targetZone) {
+                // Drop only if the zone is empty
+                if (!targetZone.querySelector('.draggable')) {
+                    targetZone.appendChild(draggedElement);
+                    targetZone.classList.remove('hovered');
+                    draggedElement.classList.remove('opacity-50', 'absolute', 'z-20');
+                    draggedElement.style.left = '';
+                    draggedElement.style.top = '';
+                    draggedElement.style.width = '100%'; // Re-fill drop zone width
+                } else {
+                    // Snap back to the original container if zone is occupied
+                    snapBack();
+                }
+            } else {
+                // Snap back to the original container if dropped elsewhere
+                snapBack();
+            }
+        }
+
+        /**
+         * Resets the dragged element's state and snaps it back to the original container.
+         */
+        function snapBack() {
+            if (draggedElement) {
+                const originalContainer = document.getElementById('draggable-parts');
+                originalContainer.appendChild(draggedElement);
+                draggedElement.classList.remove('opacity-50', 'absolute', 'z-20');
+                draggedElement.style.left = '';
+                draggedElement.style.top = '';
+                draggedElement.style.width = '100%'; // Reset to default width
+            }
+        }
+
+        /**
+         * Cleans up the state after a drag operation finishes.
+         */
+        function cleanupDrag() {
+            // Remove hover class from all drop zones
+            document.querySelectorAll('.drop-zone').forEach(zone => zone.classList.remove('hovered'));
+            draggedElement = null;
+        }
+
+        // --- Drop Zone Interaction (Visual Feedback) ---
+
+        /**
+         * Checks if the cursor/touch point is over a drop zone and applies hover styling.
+         */
+        function checkHover(x, y) {
+            const dropZones = document.querySelectorAll('.drop-zone');
+            
+            dropZones.forEach(zone => {
+                const rect = zone.getBoundingClientRect();
+                const isOver = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+
+                // Only show hover if the zone is empty
+                if (isOver && !zone.querySelector('.draggable')) {
+                    zone.classList.add('hovered');
+                } else {
+                    zone.classList.remove('hovered');
+                }
+            });
+        }
+
+
+        // --- Quiz Check and Reset ---
+
+        /**
+         * Checks the final result of the drag-and-drop quiz.
+         */
+        function checkQuiz() {
+            let correctCount = 0;
+            const totalZones = 5;
+            const dropZones = document.querySelectorAll('.drop-zone');
+            
+            dropZones.forEach(zone => {
+                const dropped = zone.querySelector('.draggable');
+                // The data-correct-part is now 'Structure' for zone5
+                const correctPart = zone.getAttribute('data-correct-part');
+
+                zone.classList.remove('correct', 'bg-red-100', 'border-red-500', 'hovered');
+                
+                if (dropped && dropped.getAttribute('data-part') === correctPart) {
+                    correctCount++;
+                    zone.classList.add('correct');
+                    // Lock the correct item visually
+                    dropped.classList.remove('bg-red-500', 'bg-gray-500');
+                    dropped.classList.add('bg-green-600');
+                } else if (dropped) {
+                    // Highlight incorrect drop
+                    zone.classList.add('bg-red-100', 'border-red-500');
+                    dropped.classList.remove('bg-red-500', 'bg-green-600');
+                    dropped.classList.add('bg-gray-500'); // Indicate wrong
+                } else {
+                    zone.classList.remove('correct', 'bg-red-100', 'border-red-500');
+                }
+            });
+
+            const resultElement = document.getElementById('quiz-result');
+            if (correctCount === totalZones) {
+                resultElement.textContent = `🎉 Fantastic! You got ${correctCount}/${totalZones} correct. You've mastered PARTS!`;
+                resultElement.classList.add('text-green-600');
+                resultElement.classList.remove('text-red-600');
+            } else {
+                resultElement.textContent = `Keep practicing! You got ${correctCount}/${totalZones} correct. Use the Reset button to try again.`;
+                resultElement.classList.add('text-red-600');
+                resultElement.classList.remove('text-green-600');
+            }
+        }
+
+        /**
+         * Resets the quiz to its initial state.
+         */
+        function resetQuiz() {
+            const draggableContainer = document.getElementById('draggable-parts');
+            const draggables = document.querySelectorAll('.draggable');
+            const dropZones = document.querySelectorAll('.drop-zone');
+
+            // Move all draggables back to the source container
+            draggables.forEach(draggable => {
+                // Ensure draggable is not already in the container before appending
+                if (draggable.parentNode !== draggableContainer) {
+                    draggableContainer.appendChild(draggable);
+                }
+                draggable.classList.remove('bg-green-600', 'bg-gray-500', 'opacity-50', 'absolute', 'z-20');
+                draggable.classList.add('bg-red-500');
+                draggable.style.width = '100%'; // Reset internal width used for centering
+                draggable.style.left = '';
+                draggable.style.top = '';
+            });
+
+            // Clear drop zone styling
+            dropZones.forEach(zone => {
+                zone.classList.remove('correct', 'bg-red-100', 'border-red-500', 'hovered');
+            });
+
+            // Clear result message
+            const resultElement = document.getElementById('quiz-result');
+            resultElement.textContent = '';
+            resultElement.classList.remove('text-green-600', 'text-red-600');
+        }
+
+        // Initialize drag and drop on page load
+        window.onload = setupDragListeners;
+
+    </script>
+</body>
+</html>
